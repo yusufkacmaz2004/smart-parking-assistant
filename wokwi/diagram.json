@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "author": "Yusuf Kacmaz",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 160,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonar",
+      "top": 20,
+      "left": 20,
+      "attrs": {
+        "distance": "120"
+      }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd",
+      "top": 0,
+      "left": 300,
+      "attrs": {
+        "pins": "i2c"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledGreen",
+      "top": 170,
+      "left": 360,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledYellow",
+      "top": 170,
+      "left": 410,
+      "attrs": {
+        "color": "yellow"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledRed",
+      "top": 170,
+      "left": 460,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rGreen",
+      "top": 250,
+      "left": 345,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rYellow",
+      "top": 250,
+      "left": 395,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rRed",
+      "top": 250,
+      "left": 445,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 160,
+      "left": 530,
+      "attrs": {
+        "volume": "0.2"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnLog",
+      "top": 350,
+      "left": 380,
+      "attrs": {
+        "color": "blue",
+        "label": "LOG"
+      }
+    }
+  ],
+  "connections": [
+    [ "uno:5V", "sonar:VCC", "red", [] ],
+    [ "uno:GND.1", "sonar:GND", "black", [] ],
+    [ "uno:9", "sonar:TRIG", "orange", [] ],
+    [ "uno:10", "sonar:ECHO", "purple", [] ],
+    [ "uno:5V", "lcd:VCC", "red", [] ],
+    [ "uno:GND.2", "lcd:GND", "black", [] ],
+    [ "uno:A4", "lcd:SDA", "blue", [] ],
+    [ "uno:A5", "lcd:SCL", "yellow", [] ],
+    [ "uno:4", "rGreen:1", "green", [] ],
+    [ "rGreen:2", "ledGreen:A", "green", [] ],
+    [ "uno:5", "rYellow:1", "gold", [] ],
+    [ "rYellow:2", "ledYellow:A", "gold", [] ],
+    [ "uno:6", "rRed:1", "red", [] ],
+    [ "rRed:2", "ledRed:A", "red", [] ],
+    [ "ledGreen:C", "uno:GND.3", "black", [] ],
+    [ "ledYellow:C", "uno:GND.3", "black", [] ],
+    [ "ledRed:C", "uno:GND.3", "black", [] ],
+    [ "uno:8", "buzzer:2", "magenta", [] ],
+    [ "buzzer:1", "uno:GND.3", "black", [] ],
+    [ "uno:2", "btnLog:1.l", "blue", [] ],
+    [ "btnLog:2.l", "uno:GND.3", "black", [] ]
+  ],
+  "dependencies": {}
+}

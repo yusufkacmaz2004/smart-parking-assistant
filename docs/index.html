@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Parking Assistant</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2433; --muted: #5b6478;
+    --accent: #0f766e; --accent-soft: #e6f4f2; --border: #dfe3ea;
+    --green: #16a34a; --yellow: #ca8a04; --red: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151c; --card: #1a202b; --text: #e6e9ef; --muted: #9aa3b5;
+      --accent: #2dd4bf; --accent-soft: #15302d; --border: #2a3240;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.6; }
+  header { background: #0f766e; color: #fff; padding: 40px 16px 32px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: .5px; }
+  header p { margin: 0; opacity: .9; }
+  nav { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--border);
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 8px; }
+  nav a { color: var(--text); text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: .95rem; }
+  nav a:hover { background: var(--accent-soft); color: var(--accent); }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 24px; margin-bottom: 20px; }
+  h2 { margin-top: 0; color: var(--accent); }
+  h3 { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; display: block; overflow-x: auto; }
+  @media (min-width: 640px) { table { display: table; } }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { background: var(--accent-soft); }
+  code { background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+  .zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .zone { border-radius: 10px; padding: 12px; border: 1px solid var(--border); }
+  .zone b { display: block; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .todo { border-left: 4px solid var(--yellow); background: var(--accent-soft); padding: 10px 14px; border-radius: 6px; }
+  .links a { color: var(--accent); }
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline li { padding: 10px 0 10px 18px; border-left: 2px solid var(--accent); position: relative; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 16px; width: 12px; height: 12px;
+                         border-radius: 50%; background: var(--accent); }
+  .timeline time { font-weight: 600; }
+  svg text { font-family: inherit; }
+  .diagram { width: 100%; height: auto; }
+  .diagram rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .diagram text { fill: var(--text); font-size: 14px; }
+  .diagram .arrow { stroke: var(--muted); stroke-width: 2; fill: none; marker-end: url(#arrow); }
+  .diagram marker path { fill: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: .9rem; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .gallery figure { margin: 0; }
+  .gallery img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .gallery figcaption { font-size: .9rem; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Smart Parking Assistant</h1>
+  <p>Course Project 1 · Riga Nordic University · Yusuf Kacmaz</p>
+</header>
+
+<nav>
+  <a href="#overview">Overview</a>
+  <a href="#hardware">Hardware</a>
+  <a href="#software">Software</a>
+  <a href="#simulation">Simulation</a>
+  <a href="#experiment">Experiment</a>
+  <a href="#photos">Photos &amp; Video</a>
+  <a href="#timeline">Timeline</a>
+  <a href="#conclusions">Conclusions</a>
+</nav>
+
+<main>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>
+    The Smart Parking Assistant works like the parking sensor of a car. An ultrasonic sensor measures the
+    distance to an obstacle, and the device warns the driver with three LEDs, a buzzer and an LCD screen.
+    The closer the obstacle, the faster the buzzer beeps. Below 8&nbsp;cm the tone is continuous and the
+    screen shows <b>STOP!</b>.
+  </p>
+  <p>
+    A <b>LOG</b> button saves the current measurement to a computer as a CSV line. I used this to run a
+    small experiment: <b>is the sensor equally accurate on different surfaces</b> (cardboard, fabric, glass,
+    mirror)?
+  </p>
+  <div class="zones">
+    <div class="zone"><span class="dot" style="background:var(--green)"></span><b>SAFE · &gt; 50 cm</b>Green LED, no sound</div>
+    <div class="zone"><span class="dot" style="background:var(--yellow)"></span><b>SLOW DOWN · 20–50 cm</b>Yellow LED, slow beeps (800 → 250 ms)</div>
+    <div class="zone"><span class="dot" style="background:var(--red)"></span><b>CLOSE · 8–20 cm</b>Red LED, fast beeps (250 → 80 ms)</div>
+    <div class="zone"><span class="dot" style="background:var(--red)"></span><b>STOP! · ≤ 8 cm</b>Red LED, continuous tone</div>
+  </div>
+</section>
+
+<section id="hardware">
+  <h2>Hardware</h2>
+  <h3>Components</h3>
+  <table>
+    <tr><th>Component</th><th>Qty</th><th>Purpose</th></tr>
+    <tr><td>Arduino UNO R3 (Keyestudio KS0001)</td><td>1</td><td>Controls everything</td></tr>
+    <tr><td>HC-SR04 ultrasonic sensor</td><td>1</td><td>Measures distance (2–400 cm)</td></tr>
+    <tr><td>LCD 1602 with I2C module</td><td>1</td><td>Shows distance and warning</td></tr>
+    <tr><td>LEDs: green, yellow, red</td><td>3</td><td>Shows the zone</td></tr>
+    <tr><td>220 Ω resistors</td><td>3</td><td>Limit the LED current</td></tr>
+    <tr><td>Active / passive buzzer</td><td>1</td><td>Sound warning</td></tr>
+    <tr><td>Push button</td><td>1</td><td>Saves a measurement (LOG)</td></tr>
+    <tr><td>Breadboard, jumper wires, USB cable</td><td>–</td><td>Connections and power</td></tr>
+  </table>
+
+  <h3>Connections</h3>
+  <table>
+    <tr><th>Part</th><th>Part pin</th><th>Arduino pin</th></tr>
+    <tr><td>HC-SR04</td><td>VCC / GND / TRIG / ECHO</td><td>5V / GND / D9 / D10</td></tr>
+    <tr><td>LCD 1602 I2C</td><td>VCC / GND / SDA / SCL</td><td>5V / GND / A4 / A5</td></tr>
+    <tr><td>Green LED</td><td>Anode (through 220 Ω)</td><td>D4</td></tr>
+    <tr><td>Yellow LED</td><td>Anode (through 220 Ω)</td><td>D5</td></tr>
+    <tr><td>Red LED</td><td>Anode (through 220 Ω)</td><td>D6</td></tr>
+    <tr><td>Buzzer</td><td>+ / −</td><td>D8 / GND</td></tr>
+    <tr><td>Button</td><td>one side / other side</td><td>D2 (INPUT_PULLUP) / GND</td></tr>
+  </table>
+
+  <h3>Block diagram</h3>
+  <svg class="diagram" viewBox="0 0 760 300" role="img" aria-label="Block diagram">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <rect x="20" y="40" width="190" height="56" rx="8"/><text x="115" y="73" text-anchor="middle">HC-SR04 sensor</text>
+    <rect x="20" y="200" width="190" height="56" rx="8"/><text x="115" y="233" text-anchor="middle">LOG button</text>
+    <rect x="290" y="110" width="180" height="76" rx="8"/>
+    <text x="380" y="143" text-anchor="middle" font-weight="600">Arduino UNO</text>
+    <text x="380" y="165" text-anchor="middle">median filter + zones</text>
+    <rect x="550" y="10" width="190" height="50" rx="8"/><text x="645" y="40" text-anchor="middle">3 LEDs (zone)</text>
+    <rect x="550" y="80" width="190" height="50" rx="8"/><text x="645" y="110" text-anchor="middle">Buzzer (beep rate)</text>
+    <rect x="550" y="150" width="190" height="50" rx="8"/><text x="645" y="180" text-anchor="middle">LCD 1602 (I2C)</text>
+    <rect x="550" y="220" width="190" height="56" rx="8"/>
+    <text x="645" y="244" text-anchor="middle">PC: logger.py</text><text x="645" y="264" text-anchor="middle">→ CSV → analyze.py</text>
+    <path class="arrow" d="M210,68 C250,68 250,135 288,135"/>
+    <path class="arrow" d="M210,228 C250,228 250,165 288,165"/>
+    <path class="arrow" d="M470,130 C510,130 510,35 548,35"/>
+    <path class="arrow" d="M470,140 C510,140 510,105 548,105"/>
+    <path class="arrow" d="M470,155 C510,155 510,175 548,175"/>
+    <path class="arrow" d="M470,170 C510,170 510,248 548,248"/>
+  </svg>
+</section>
+
+<section id="software">
+  <h2>Software</h2>
+  <ul class="links">
+    <li><b>Arduino sketch</b> (C++): <a href="https://github.com/yusufkacmaz2004/smart-parking-assistant/tree/main/firmware/smart_parking">firmware/smart_parking</a></li>
+    <li><b>Wokwi simulation</b>: <a href="https://github.com/yusufkacmaz2004/smart-parking-assistant/tree/main/wokwi">wokwi/</a> (diagram.json, libraries.txt)</li>
+    <li><b>Logger</b> – saves button-press measurements to CSV: <a href="https://github.com/yusufkacmaz2004/smart-parking-assistant/blob/main/tools/logger.py">tools/logger.py</a></li>
+    <li><b>Analysis</b> – error per surface: <a href="https://github.com/yusufkacmaz2004/smart-parking-assistant/blob/main/tools/analyze.py">tools/analyze.py</a></li>
+    <li><b>Unit tests</b> for the logic and the tools: <a href="https://github.com/yusufkacmaz2004/smart-parking-assistant/tree/main/tests">tests/</a></li>
+    <li><b>Libraries</b>: LiquidCrystal I2C, Wire · <b>IDE</b>: Arduino IDE</li>
+  </ul>
+
+  <h3>How the program works</h3>
+  <ol>
+    <li>The Arduino sends a 10 µs pulse on <code>TRIG</code> and measures how long <code>ECHO</code> stays HIGH.</li>
+    <li>Distance = echo time × 0.0343 cm/µs ÷ 2 (the sound travels there and back).</li>
+    <li>It takes 5 measurements and uses the <b>median</b>. One wrong echo cannot change the result.</li>
+    <li>The distance decides the zone. The zone controls the LEDs, the beep rate and the LCD text.</li>
+    <li>The buzzer uses <code>millis()</code> instead of <code>delay()</code>, so the program never stops while beeping.</li>
+    <li>When the LOG button is pressed (with debounce), the Arduino prints <code>LOG,sample,time_ms,distance_cm,zone</code>.</li>
+  </ol>
+  <p>The decision logic is in a separate file (<code>logic.h</code>) without Arduino code, so it can be tested on a PC.</p>
+</section>
+
+<section id="simulation">
+  <h2>Wokwi simulation</h2>
+  <p>Before building the real circuit, the whole project was designed and tested in Wokwi. The files are in the
+     <code>wokwi/</code> folder of the repository. The simulation showed that every zone works as planned:</p>
+  <div class="gallery">
+    <figure><img src="img/sim-safe.jpg" alt="Simulation, 120 cm: green LED, SAFE"><figcaption>120 cm – green LED, SAFE, no sound</figcaption></figure>
+    <figure><img src="img/sim-slow-down.jpg" alt="Simulation, 32 cm: yellow LED, SLOW DOWN"><figcaption>32 cm – yellow LED, SLOW DOWN, slow beeps</figcaption></figure>
+    <figure><img src="img/sim-stop.jpg" alt="Simulation, 6 cm: red LED, STOP"><figcaption>6 cm – red LED, STOP!, continuous tone</figcaption></figure>
+  </div>
+  <h3>Problem found in the simulation</h3>
+  <p>In the first version the LOG button was read with <code>digitalRead()</code> inside <code>loop()</code>.
+     One loop takes about 100 ms because of the 5 measurements, so a short press was often missed.
+     I changed the button to an <b>interrupt</b> (<code>attachInterrupt</code> on pin D2). Now every press is
+     detected, and presses closer than 200 ms are ignored (debounce).</p>
+</section>
+
+<section id="experiment">
+  <h2>Experiment: sensor accuracy on different surfaces</h2>
+  <p><b>Question:</b> Does the HC-SR04 measure the same distance on every surface?</p>
+  <p><b>Hypothesis:</b> Hard, flat surfaces (cardboard, glass) reflect sound well and give small errors.
+     Soft fabric absorbs sound, and a tilted mirror can reflect the sound away, so these give larger errors or no echo.</p>
+  <p><b>Method:</b> The target is placed at 10, 20, 30 and 50 cm (measured with a ruler). For every surface and distance
+     the LOG button is pressed 10 times. <code>logger.py</code> saves the data, <code>analyze.py</code> calculates the
+     mean error, the maximum error and the percentage of "no echo" readings.</p>
+  <div id="results">
+    <p class="todo">Results will appear here after the measurements with the real prototype.</p>
+  </div>
+</section>
+
+<section id="photos">
+  <h2>Photos &amp; Video</h2>
+  <p class="todo">Photos of the build process and the demonstration video will be added after assembling the physical prototype in the laboratory.</p>
+</section>
+
+<section id="timeline">
+  <h2>Timeline</h2>
+  <ul class="timeline">
+    <li><time>2026-12-13</time> – Project idea and component selection (based on the lab inventory)</li>
+    <li><time>2026-12-13</time> – Arduino sketch, logic file and unit tests</li>
+    <li><time>2026-12-13</time> – Wokwi simulation of the full circuit; LOG button changed to an interrupt after the simulation showed missed presses</li>
+    <li><time>2026-12-13</time> – Logger and analysis scripts, project web page on GitHub Pages</li>
+  </ul>
+</section>
+
+<section id="conclusions">
+  <h2>Conclusions</h2>
+  <p class="todo">Will be written after the experiment with the physical prototype.</p>
+</section>
+
+<footer>Smart Parking Assistant · Course Project 1</footer>
+</main>
+
+<script>
+  // Shows the experiment summary created by tools/analyze.py, if it exists.
+  fetch("results.json").then(r => r.ok ? r.json() : null).then(rows => {
+    if (!rows || !rows.length) return;
+    const cell = v => v === null ? "–" : v;
+    const body = rows.map(r =>
+      `<tr><td>${r.surface}</td><td>${r.samples}</td><td>${cell(r.mean_error_cm)}</td>` +
+      `<td>${cell(r.max_error_cm)}</td><td>${r.no_echo_percent}%</td></tr>`).join("");
+    document.getElementById("results").innerHTML =
+      "<table><tr><th>Surface</th><th>Samples</th><th>Mean error (cm)</th><th>Max error (cm)</th><th>No echo</th></tr>" +
+      body + "</table>";
+  }).catch(() => {});
+</script>
+</body>
+</html>
